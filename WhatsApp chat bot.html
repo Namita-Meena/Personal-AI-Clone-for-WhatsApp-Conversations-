@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp AI Clone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped product, friendly and plain, the way a real app onboarding feels
+   IDEA: the phone itself: your chat app, with a twin of you answering
+   PICTURE: a working WhatsApp-style phone, large, beside a "train your clone" panel
+   COLOUR and TYPE: WhatsApp teal #075E54 dominant, chat-paper beige support, #25D366 accent; Figtree
+   LAYOUT: modest title, then train panel left and live phone right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#0e1513);--card:light-dark(#fff,#16201d);--ink:light-dark(#141a18,#e9efec);--mut:light-dark(#5d6763,#9aa7a2);--line:light-dark(#e1ded4,#24312d);--teal:#075E54;--acc:#25D366;--paper:light-dark(#ECE5DD,#0b1411);--in:light-dark(#fff,#1f2c27);--out:light-dark(#DCF8C6,#005c4b);--chip:light-dark(#e6f4ee,#12302a);--chipt:light-dark(#085041,#9fe1cb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--teal);color:#fff;padding:22px max(5vw,16px) 26px}
+header h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.08;font-weight:700;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.88;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card+.card{margin-top:16px}
+h2{margin:0 0 4px;font-size:19px;font-weight:700}
+.step{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.file{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible,.file:focus-within,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;font-weight:700;line-height:1.2}
+.stat span{font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{background:var(--chip);color:var(--chipt);font-size:13px;padding:4px 10px;border-radius:20px}
+.toggle{display:flex;gap:10px;align-items:center;font-size:15px;margin-top:6px}
+.toggle input{width:20px;height:20px;accent-color:var(--teal)}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+.err{color:#c2412d;font-size:14px;margin:8px 0 0;min-height:1em}
+.phone{border:1px solid var(--line);border-radius:30px;overflow:hidden;background:var(--card);position:sticky;top:16px}
+.ph{background:var(--teal);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--acc);color:#04342C;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ph b{display:block;font-size:16px;font-weight:500}.ph small{font-size:12px;opacity:.85}
+.mode{margin-left:auto;font-size:12px;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:12px;white-space:nowrap}
+.chat{background:var(--paper);height:min(62vh,520px);overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;border-radius:9px;padding:7px 10px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.in{align-self:flex-start;background:var(--in)}.m.out{align-self:flex-end;background:var(--out)}
+.m time{display:block;font-size:11px;color:var(--mut);text-align:right}
+.sys{align-self:center;background:light-dark(#FFF5C4,#3a3110);color:light-dark(#633806,#fac775);font-size:12px;padding:4px 10px;border-radius:8px;text-align:center;max-width:92%}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin:0 2px;animation:b 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+form.comp{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+form.comp input{flex:1;font:inherit;font-size:16px;min-height:44px;border-radius:22px;border:1px solid var(--line);padding:0 16px;background:var(--bg);color:var(--ink)}
+form.comp button{border-radius:50%;width:44px;padding:0;justify-content:center;background:var(--teal);color:#fff;border:0}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0;background:var(--card)}
+.sugg button{flex:none;min-height:34px;font-size:13px;border-radius:17px;padding:0 12px}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--mut)}
+pre{overflow-x:auto;background:var(--bg);padding:10px;border-radius:10px;font-size:12px;white-space:pre-wrap}
+</style></head><body>
+<header><h1>Your WhatsApp AI clone</h1><p>Load an exported chat, pick which sender is you, then text your clone and see how well it copies your style.</p></header>
+<main class="wrap">
+<section>
+ <div class="card">
+  <h2><span class="step">1</span>Load a chat</h2>
+  <p class="hint">In WhatsApp, open a chat, then go to More, Export chat, Without media, and upload the .txt here. The file is read in your browser.</p>
+  <div class="row">
+   <label class="file"><input type="file" id="file" accept=".txt,text/plain">Upload chat .txt</label>
+   <button id="sampleBtn">Use sample chat</button>
+  </div>
+  <p class="err" id="err"></p>
+ </div>
+ <div class="card" id="who" hidden>
+  <h2><span class="step">2</span>Who are you?</h2>
+  <p class="hint">The clone learns from this person's replies.</p>
+  <div class="row"><select id="me" aria-label="Which sender is you"></select></div>
+  <div class="stats" id="stats"></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="card" id="set" hidden>
+  <h2><span class="step">3</span>Clone settings</h2>
+  <label class="toggle"><input type="checkbox" id="disclose" checked>Admit it's an AI when someone asks</label>
+  <label class="toggle"><input type="checkbox" id="multi" checked>Split replies into short bursts, like real texting</label>
+  <p class="hint" style="margin:14px 0 6px">Optional: add a free Gemini API key for AI-written replies. Without one, the clone replies with your closest real past message.</p>
+  <div class="row"><input id="key" type="password" placeholder="Gemini API key" autocomplete="off" style="flex:1;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--card);color:var(--ink)"><input id="model" value="gemini-2.5-flash" aria-label="Gemini model" style="width:170px;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 12px;background:var(--card);color:var(--ink)"></div>
+  <p class="note">Get a key at aistudio.google.com/apikey. It stays in this browser and is sent only to Google.</p>
+  <p class="note">Prototype only: the clone picks your most similar past replies and asks an LLM to answer in your style. The full build fine-tunes Llama 3 on your chats and runs it on your laptop with Ollama. With a key, only those few example replies are sent to Gemini.</p>
+  <details><summary>See the prompt the clone uses</summary><pre id="promptView">Send a message first.</pre></details>
+ </div>
+</section>
+<aside class="phone" aria-label="Chat with your clone">
+ <div class="ph"><div class="av" id="av">?</div><div><b id="pname">Your clone</b><small id="pst">waiting for a chat</small></div><span class="mode" id="mode">offline</span></div>
+ <div class="chat" id="chat" aria-live="polite"><div class="sys">Load a chat on the left to wake up your clone</div></div>
+ <div class="sugg" id="sugg"></div>
+ <form class="comp" id="comp"><input id="msg" placeholder="Text your clone" autocomplete="off" disabled><button aria-label="Send" disabled id="send">➤</button></form>
+</aside>
+</main>
+<script>
+{
+const SAMPLE=`12/03/24, 9:02 pm - Rohan: oye kal college aa raha hai?
+12/03/24, 9:03 pm - Priya: haan yaar
+12/03/24, 9:03 pm - Priya: 9 baje wala lecture miss nahi kar sakti 😭
+12/03/24, 9:04 pm - Rohan: DBMS assignment ho gaya?
+12/03/24, 9:05 pm - Priya: lol nahi
+12/03/24, 9:05 pm - Priya: raat ko karungi as usual
+12/03/24, 9:10 pm - Rohan: canteen mein milte hai lunch pe
+12/03/24, 9:11 pm - Priya: done 👍
+12/03/24, 9:11 pm - Priya: samosa tu treat dega
+13/03/24, 6:40 pm - Rohan: placement drive ka form bhara?
+13/03/24, 6:42 pm - Priya: kaunsa wala
+13/03/24, 6:42 pm - Priya: TCS ya Infosys
+13/03/24, 6:43 pm - Rohan: TCS, last date kal hai
+13/03/24, 6:44 pm - Priya: arre bhai thanks for reminding 🙏
+13/03/24, 6:44 pm - Priya: abhi bharti hu
+13/03/24, 10:15 pm - Rohan: movie chalein weekend pe?
+13/03/24, 10:17 pm - Priya: depends yaar
+13/03/24, 10:17 pm - Priya: kaunsi movie
+13/03/24, 10:18 pm - Rohan: koi bhi, tu decide kar
+13/03/24, 10:19 pm - Priya: okay horror nahi please 💀
+14/03/24, 8:30 am - Rohan: good morning
+14/03/24, 8:41 am - Priya: gm
+14/03/24, 8:41 am - Priya: neend nahi poori hui 😴
+14/03/24, 1:20 pm - Rohan: notes bhej de OS ke
+14/03/24, 1:25 pm - Priya: <Media omitted>
+14/03/24, 1:25 pm - Priya: ye le
+14/03/24, 1:26 pm - Priya: unit 3 incomplete hai btw
+14/03/24, 7:50 pm - Rohan: tu theek hai? aaj chup chup thi
+14/03/24, 7:55 pm - Priya: haan bas thoda tired thi
+14/03/24, 7:55 pm - Priya: kal tak sorted ho jaungi
+14/03/24, 7:56 pm - Priya: thanks for asking tho ❤️
+15/03/24, 11:02 pm - Rohan: kal ka test kitne baje hai
+15/03/24, 11:04 pm - Priya: 11 baje
+15/03/24, 11:04 pm - Priya: aur haan syllabus unit 1 se 3
+15/03/24, 11:30 pm - Rohan: padhai shuru ki?
+15/03/24, 11:31 pm - Priya: bilkul nahi 😂
+15/03/24, 11:31 pm - Priya: abhi karti hu bas 10 min aur reels`;
+const $=id=>document.getElementById(id);
+let msgs=[],pairs=[],me='',other='',history=[],busy=false,sample=null;
+const RX=/(\d{1,2}\/\d{1,2}\/\d{2,4}),? (\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?\s?[Mm]\.?)?) - ([^:\n]+): ([\s\S]*?)(?=\n\[?\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}:\d{2}|$)/g;
+const RXI=/\[(\d{1,2}\/\d{1,2}\/\d{2,4}),? (\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp][Mm])?)\] ([^:\n]+): ([\s\S]*?)(?=\n\[\d{1,2}\/\d{1,2}\/\d{2,4}|$)/g;
+const JUNK=/<Media omitted>|This message was deleted|You deleted this message|<This message was edited>|\(file attached\)|https?:\/\/|@gmail\.com|Tap to learn more|end-to-end encrypted|image omitted|sticker omitted/i;
+function parse(text){
+ text=text.replace(/\r/g,'').replace(/[‎ ]/g,' ');
+ let out=[];for(const r of [RX,RXI]){r.lastIndex=0;let m;while((m=r.exec(text)))out.push({who:m[3].trim(),text:m[4].trim()});if(out.length)break;}
+ return out.filter(x=>x.text&&!JUNK.test(x.text));
+}
+function build(){
+ const turns=[];for(const x of msgs){const l=turns[turns.length-1];if(l&&l.who===x.who)l.lines.push(x.text);else turns.push({who:x.who,lines:[x.text]});}
+ pairs=[];for(let i=1;i<turns.length;i++)if(turns[i].who===me&&turns[i-1].who!==me)pairs.push({q:turns[i-1].lines.join('\n'),a:turns[i].lines});
+ const mine=msgs.filter(x=>x.who===me).map(x=>x.text);
+ const others=[...new Set(msgs.map(x=>x.who))].filter(w=>w!==me);other=others[0]||'Friend';
+ const words=mine.join(' ').split(/\s+/).filter(Boolean);
+ const emo=(mine.join(' ').match(/\p{Extended_Pictographic}/gu)||[]);
+ const hin=['hai','nahi','yaar','haan','kya','bhai','kar','tha','thi','hu','ho','abhi','bas','kal','arre','acha','theek','toh','mein'];
+ const hcount=words.filter(w=>hin.includes(w.toLowerCase().replace(/[^a-z]/g,''))).length;
+ const turnsMe=turns.filter(t=>t.who===me);
+ const burst=turnsMe.length?(mine.length/turnsMe.length):1;
+ const lower=mine.length?mine.filter(t=>t===t.toLowerCase()).length/mine.length:0;
+ const freq={};for(const w of words){const k=w.toLowerCase().replace(/[^\p{L}]/gu,'');if(k.length>2)freq[k]=(freq[k]||0)+1;}
+ const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
+ const topE=Object.entries(emo.reduce((a,e)=>(a[e]=(a[e]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]);
+ window.profile={avg:words.length/Math.max(1,mine.length),emoji:emo.length/Math.max(1,mine.length),hinglish:hcount/Math.max(1,words.length),burst,lower,top,topE,n:mine.length};
+ const P=window.profile;
+ $('stats').innerHTML='';
+ [[P.n,'messages from you'],[pairs.length,'reply examples'],[P.avg.toFixed(1),'words per message'],[P.burst.toFixed(1),'messages per reply'],[Math.round(P.emoji*100)+'%','messages with emoji'],[Math.round(P.lower*100)+'%','all lowercase']].forEach(([v,l])=>{const d=document.createElement('div');d.className='stat';const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);$('stats').append(d);});
+ $('chips').innerHTML='';[...top.map(w=>'“'+w+'”'),...topE,P.hinglish>0.08?'Hinglish':'English'].forEach(c=>{const s=document.createElement('span');s.textContent=c;$('chips').append(s);});
+ $('pname').textContent=me+' (AI clone)';$('av').textContent=me.slice(0,2).toUpperCase();$('pst').textContent='online';
+ history=[];$('chat').innerHTML='';sys('You are '+other+'. Text '+me+"'s clone below.");
+ $('msg').disabled=$('send').disabled=pairs.length===0;
+ if(!pairs.length)sys('No replies from '+me+' found. Pick another sender.');
+ const ss=['kal college aa raha hai?','assignment ho gaya?','are you a bot?','weekend plans?'];
+ $('sugg').innerHTML='';ss.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{$('msg').value=s;send();};$('sugg').append(b);});
+}
+function load(text){
+ $('err').textContent='';msgs=parse(text);
+ const who=[...new Set(msgs.map(x=>x.who))];
+ if(msgs.length<6||who.length<2){$('err').textContent="That file doesn't look like a WhatsApp export. Try exporting again with Without media.";return;}
+ const counts=who.map(w=>[w,msgs.filter(x=>x.who===w).length]);
+ $('me').innerHTML='';counts.forEach(([w,c])=>{const o=document.createElement('option');o.value=w;o.textContent=w+' · '+c+' messages';$('me').append(o);});
+ me=who.includes('Priya')?'Priya':who[who.length-1];$('me').value=me;
+ $('who').hidden=$('set').hidden=false;build();
+}
+$('me').onchange=e=>{me=e.target.value;build();};
+$('sampleBtn').onclick=()=>load(SAMPLE);
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6){$('err').textContent='That file is over 5 MB. Export one chat at a time.';return;}const r=new FileReader();r.onload=()=>load(String(r.result));r.readAsText(f);};
+const tm=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function bubble(text,cls){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;const t=document.createElement('time');t.textContent=tm()+(cls==='out'?' ✓✓':'');d.append(t);$('chat').append(d);$('chat').scrollTop=1e9;}
+function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('chat').append(d);$('chat').scrollTop=1e9;}
+function typing(on){const x=document.querySelector('.chat .dots');if(x)x.remove();$('pst').textContent=on?'typing…':'online';if(on){const d=document.createElement('div');d.className='m out dots';d.innerHTML='<i></i><i></i><i></i>';$('chat').append(d);$('chat').scrollTop=1e9;}}
+const tok=s=>s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>1);
+function nearest(q,k){const qs=new Set(tok(q));return pairs.map((p,i)=>({p,i,s:tok(p.q).filter(w=>qs.has(w)).length+Math.random()*0.3})).sort((a,b)=>b.s-a.s).slice(0,k);}
+function makePrompt(q){
+ const P=window.profile;const near=nearest(q,8).map(x=>x.p);
+ const extra=pairs.filter(p=>!near.includes(p)).sort(()=>Math.random()-0.5).slice(0,6);
+ const ex=[...near,...extra].map(p=>other+': '+p.q.replace(/\n/g,' / ')+'\n'+me+': '+p.a.join(' / ')).join('\n\n');
+ const hist=history.slice(-10).map(h=>(h.r==='u'?other:me)+': '+h.t).join('\n');
+ return `You are an AI clone of ${me}, texting ${other} on WhatsApp. Reply exactly the way ${me} texts.
+Style profile of ${me}: about ${P.avg.toFixed(0)} words per message, ${P.burst.toFixed(1)} messages per reply on average, emoji in ${Math.round(P.emoji*100)}% of messages (favourites: ${P.topE.join(' ')||'none'}), ${P.hinglish>0.08?'Hinglish (Hindi in Latin script mixed with English)':'English'}, ${P.lower>0.6?'mostly lowercase':'normal casing'}. Common words: ${P.top.join(', ')}.
+
+Real examples of how ${me} replies (" / " separates consecutive messages):
+${ex}
+
+Conversation so far:
+${hist}
+
+Write ${me}'s next reply to ${other}'s last message. Output only the message text, nothing else. ${$('multi').checked?`If ${me} would send several short messages, put each on its own line (at most 3 lines).`:'Send it as one message.'} Keep the same length and tone as the examples. Don't make up specific facts, plans, places or promises that aren't in the examples; stay vague and casual instead. ${$('disclose').checked?`If ${other} asks whether this is a bot, AI or really ${me}, admit casually that you're an AI version of ${me} and the real ${me} will reply later.`:''}`;
+}
+async function send(){
+ const q=$('msg').value.trim();if(!q||busy||!pairs.length)return;
+ busy=true;$('msg').value='';bubble(q,'in');history.push({r:'u',t:q});
+ const prompt=makePrompt(q);$('promptView').textContent=prompt;
+ typing(true);let lines;
+ try{
+  const key=$('key').value.trim();
+  if(!key)throw {code:'none'};
+  try{localStorage.setItem('gkey',key);localStorage.setItem('gmodel',$('model').value.trim());}catch(_){}
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent($('model').value.trim()||'gemini-2.5-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:200}})});
+  const j=await res.json();
+  if(!res.ok)throw {code:res.status===429?'rate_limited':'api',message:(j.error&&j.error.message)||res.status};
+  const txt=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts||[]).map(p=>p.text||'').join('');
+  if(!txt)throw {code:'api',message:'empty reply'};
+  lines=txt.trim().split('\n').map(s=>s.replace(new RegExp('^'+me.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+':\\s*'),'').trim()).filter(Boolean).slice(0,3);
+ }catch(e){
+  if(e&&e.code==='rate_limited')sys('Too many messages. Wait a moment and try again.');
+  else if(e&&e.code!=='none')sys("Gemini didn't answer ("+String(e.message||'network error').slice(0,120)+"). Showing your closest past reply instead.");
+  const best=nearest(q,1)[0];lines=best?best.p.a.slice(0,3):['…'];
+ }
+ if(!lines.length)lines=nearest(q,1)[0].p.a.slice(0,3);
+ for(let i=0;i<lines.length;i++){await new Promise(r=>setTimeout(r,i?700:300));typing(false);bubble(lines[i],'out');if(i<lines.length-1)typing(true);}
+ history.push({r:'a',t:lines.join(' / ')});typing(false);busy=false;$('msg').focus();
+}
+$('comp').addEventListener('submit',e=>{e.preventDefault();send();});
+const setMode=()=>{$('mode').textContent=$('key').value.trim()?'AI style mode':'retrieval mode';};
+try{const k=localStorage.getItem('gkey');if(k)$('key').value=k;const md=localStorage.getItem('gmodel');if(md)$('model').value=md;}catch(_){}
+$('key').addEventListener('input',setMode);setMode();
+}
+</script></body></html>
